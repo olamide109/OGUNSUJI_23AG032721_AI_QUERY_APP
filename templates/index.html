@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Query App - YOUR NAME</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Ask the AI Anything</h1>
+        <textarea id="question" placeholder="Type your question here..." rows="4"></textarea>
+        <button onclick="sendQuestion()">Ask AI</button>
+
+        <div id="loading" style="display:none;">Thinking...</div>
+        
+        <div id="answer-box">
+            <h3>Answer:</h3>
+            <div id="answer"></div>
+        </div>
+
+        <div id="error" style="color:red; display:none;"></div>
+    </div>
+
+    <script>
+        async function sendQuestion() {
+            const question = document.getElementById("question").value.trim();
+            if (!question) return alert("Please type a question");
+
+            document.getElementById("loading").style.display = "block";
+            document.getElementById("answer").innerHTML = "";
+            document.getElementById("error").style.display = "none";
+
+            try {
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById("answer").innerHTML = 
+                        data.answer.replace(/\n/g, "<br>");
+                } else {
+                    document.getElementById("error").textContent = data.error || "Something went wrong";
+                    document.getElementById("error").style.display = "block";
+                }
+            } catch (err) {
+                document.getElementById("error").textContent = "Network error";
+                document.getElementById("error").style.display = "block";
+            } finally {
+                document.getElementById("loading").style.display = "none";
+            }
+        }
+
+        // Allow pressing Enter (with Shift+Enter for new line)
+        document.getElementById("question").addEventListener("keypress", function(e) {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendQuestion();
+            }
+        });
+    </script>
+</body>
+</html>
